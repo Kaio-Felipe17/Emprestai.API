@@ -19,22 +19,24 @@ public class CreatePersonHandlerTests
         _personRepositoryMock = new Mock<IPersonRepository>();
     }
 
-    [Fact]
-    public async Task Handle_ShouldThrow_WhenContactDataIsDuplicated()
+    [Theory]
+    [InlineData("ana@email.com", null)]
+    [InlineData(null, "11987654321")]
+    public async Task Handle_ShouldThrow_WhenContactDataIsDuplicated(string? email, string? phone)
     {
         // Arrange
         _personRepositoryMock
             .Setup(repo => repo.ExistsByEmailOrPhoneAsync(
-                "ana@email.com",
-                null,
+                email,
+                phone,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
         var command = new CreatePersonCommand
         {
             Name = "Ana",
-            Email = "ana@email.com",
-            Phone = null
+            Email = email,
+            Phone = phone
         };
 
         var configuration = new MapperConfiguration(
